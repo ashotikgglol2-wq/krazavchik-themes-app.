@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100d18">
+<title>KRAZAVCHIK THEMES</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#100d18;--panel:#1b1725;--line:#30293d;--text:#f4efff;--muted:#a79db7;--accent:#b69aff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:26px 18px 18px;background:linear-gradient(145deg,#241a36,#100d18 72%);border-bottom:1px solid var(--line)}
+.brand{font-size:12px;letter-spacing:3px;color:var(--accent);font-weight:800}.hero{font-size:29px;font-weight:850;margin:10px 0 5px}.sub{color:var(--muted);font-size:14px}
+main{padding:18px;max-width:760px;margin:auto}.search{width:100%;padding:14px 15px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:15px;outline:none}
+.tabs{display:flex;gap:8px;overflow:auto;padding:14px 0}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:9px 14px;border-radius:99px;white-space:nowrap}.tab.active{background:var(--accent);color:#171020;border-color:var(--accent);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;overflow:hidden}.preview{height:125px;padding:13px;background:linear-gradient(135deg,#21172c,#3d2c50);display:flex;align-items:end}.bubble{height:35px;width:75%;border-radius:13px 13px 13px 4px;background:#b69aff;opacity:.9}.info{padding:12px}.name{font-weight:750}.meta{font-size:12px;color:var(--muted);margin-top:5px}.actions{display:flex;gap:7px;margin-top:12px}.small{flex:1;padding:9px 7px;border-radius:10px;border:1px solid var(--line);background:#292237;color:var(--text);font-size:12px}.small.primary{background:var(--accent);color:#171020;border-color:var(--accent);font-weight:750}
+.empty{padding:30px 10px;text-align:center;color:var(--muted);grid-column:1/-1}.note{font-size:12px;color:var(--muted);line-height:1.5;margin:18px 2px}
+.modal{display:none;position:fixed;inset:0;background:#000a;align-items:end;z-index:5}.modal.open{display:flex}.sheet{background:var(--panel);border-radius:22px 22px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));width:100%;border-top:1px solid var(--line)}.sheet h2{margin:0 0 8px}.close{float:right;border:0;background:transparent;color:var(--muted);font-size:24px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div class="brand">KRAZAVCHIK THEMES</div><div class="hero">Твоя тема. Твой стиль.</div><div class="sub">Каталог авторских тем для Telegram</div></header>
+<main>
+<input class="search" id="search" placeholder="Поиск тем..." autocomplete="off">
+<div class="tabs"><button class="tab active" data-filter="all">Все</button><button class="tab" data-filter="dark">Тёмные</button><button class="tab" data-filter="light">Светлые</button><button class="tab" data-filter="fav">Избранное</button></div>
+<div class="grid" id="grid"></div>
+<p class="note">Каталог пополняется. Ссылки на установку появятся в карточках после публикации соответствующих тем.</p>
+</main>
+<div class="modal" id="modal"><section class="sheet"><button class="close" id="close">×</button><h2 id="modalTitle"></h2><p class="sub" id="modalDesc"></p><button class="small primary" style="width:100%;margin-top:15px" id="apply">Ссылка на установку пока не добавлена</button></section></div>
+<script>
+const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
+const themes=[
+{id:"midnight",name:"Midnight Violet",type:"dark",desc:"Глубокая тёмная палитра с мягким фиолетовым акцентом.",url:""},
+{id:"softrose",name:"Soft Rose",type:"light",desc:"Нежная светлая тема в пудрово-розовых оттенках.",url:""},
+{id:"abyss",name:"Deep Abyss",type:"dark",desc:"Холодная тёмная палитра с приглушёнными синими оттенками.",url:""},
+{id:"red",name:"Dark Red",type:"dark",desc:"Тёмная бордовая палитра с мягкими контрастами.",url:""}
+];
+let filter="all",favorites=JSON.parse(localStorage.getItem("kraz_favs")||"[]"),current=null;
+const grid=document.getElementById("grid");
+function render(){const q=document.getElementById("search").value.toLowerCase();const list=themes.filter(t=>(filter==="all"||(filter==="fav"?favorites.includes(t.id):t.type===filter))&&(t.name+" "+t.desc).toLowerCase().includes(q));grid.innerHTML=list.length?list.map(t=>`<article class="card"><div class="preview"><div class="bubble"></div></div><div class="info"><div class="name">${t.name}</div><div class="meta">${t.type==="dark"?"Тёмная тема":"Светлая тема"}</div><div class="actions"><button class="small" onclick="toggleFav('${t.id}')">${favorites.includes(t.id)?"♥ В избранном":"♡ В избранное"}</button><button class="small primary" onclick="details('${t.id}')">Открыть</button></div></div></article>`).join(""):'<div class="empty">Ничего не найдено</div>'}
+function toggleFav(id){favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];localStorage.setItem("kraz_favs",JSON.stringify(favorites));render()}
+function details(id){current=themes.find(t=>t.id===id);document.getElementById("modalTitle").textContent=current.name;document.getElementById("modalDesc").textContent=current.desc;const b=document.getElementById("apply");b.textContent=current.url?"Установить тему":"Ссылка на установку пока не добавлена";b.onclick=()=>{if(current.url)location.href=current.url};document.getElementById("modal").classList.add("open")}
+document.getElementById("close").onclick=()=>document.getElementById("modal").classList.remove("open");
+document.getElementById("modal").onclick=e=>{if(e.target.id==="modal")e.currentTarget.classList.remove("open")};
+document.getElementById("search").addEventListener("input",render);
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");filter=b.dataset.filter;render()});
+render();
+</script>
+</body></html>
